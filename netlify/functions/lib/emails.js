@@ -11,7 +11,7 @@ const thankYou = {
   text: [
     "You're on the waitlist for Expedition I.",
     "",
-    "Applications open on 30 November.",
+    "Applications open on 2 December.",
     "",
     "Threshold",
     "",
@@ -19,7 +19,7 @@ const thankYou = {
   ].join("\n"),
   html: wrap(
     `<p>You're on the waitlist for Expedition I.</p>
-<p>Applications open on 30 November.</p>
+<p>Applications open on 2 December.</p>
 <p>Threshold</p>`,
     FOOTER
   ),
@@ -56,7 +56,7 @@ const earlierInterest = {
     "",
     "Expedition I begins on 29 December. Fifteen people, one month, in a secluded sanctuary, just north of London. No fees, no equity.",
     "",
-    "Applications open on 30 November. You will be among the first to receive the link.",
+    "Applications open on 2 December. You will be among the first to receive the link.",
     "",
     "Threshold",
     "",
@@ -65,7 +65,7 @@ const earlierInterest = {
   html: wrap(
     `<p>Earlier this year you registered interest in Threshold. We have been quiet while we built it.</p>
 <p>Expedition I begins on 29 December. Fifteen people, one month, in a secluded sanctuary, just north of London. No fees, no equity.</p>
-<p>Applications open on 30 November. You will be among the first to receive the link.</p>
+<p>Applications open on 2 December. You will be among the first to receive the link.</p>
 <p>Threshold</p>`,
     EARLIER_FOOTER
   ),
