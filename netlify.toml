@@ -3,6 +3,24 @@
   publish = "."
 
 [[redirects]]
+  from = "https://thresholdresidency.org/*"
+  to = "https://thresholdresidency.co.uk/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.thresholdresidency.org/*"
+  to = "https://thresholdresidency.co.uk/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://thresholdresidency.org/*"
+  to = "https://thresholdresidency.co.uk/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/expedition"
   to = "/expedition.html"
   status = 200
