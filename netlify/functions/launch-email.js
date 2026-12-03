@@ -1,6 +1,6 @@
 const { google } = require("googleapis");
 const { sendEmail } = require("./lib/send");
-const { waitlistOpen } = require("./lib/emails");
+const { waitlistOpen, applyResponse } = require("./lib/emails");
 const { isOpen } = require("./lib/launch");
 const { withRetry } = require("./lib/retry");
 
@@ -54,6 +54,7 @@ exports.handler = async () => {
   const seen = new Set();
   let sent = 0;
 
+  // ── Waitlist open emails (need LinkedIn link) ──
   const toSend = [];
   for (let i = 0; i < rows.length; i++) {
     const email = (rows[i][1] || "").trim();
@@ -82,8 +83,35 @@ exports.handler = async () => {
     }
   }
 
+  // ── Catch up failed applyResponse sends (E = "Applied via site", F empty) ──
+  let catchupSent = 0;
+  for (let i = 0; i < rows.length; i++) {
+    if (sent + catchupSent >= MAX) break;
+
+    const email = (rows[i][1] || "").trim();
+    const source = (rows[i][4] || "").trim();
+    const formSent = (rows[i][5] || "").trim();
+
+    if (!email || source !== "Applied via site" || formSent) continue;
+
+    try {
+      await sendEmail({ to: email, ...applyResponse });
+      await withRetry(() =>
+        sheets.spreadsheets.values.update({
+          spreadsheetId: sheetId,
+          range: `Waitlist!F${i + 1}`,
+          valueInputOption: "USER_ENTERED",
+          requestBody: { values: [[timestamp()]] },
+        })
+      );
+      catchupSent++;
+    } catch (err) {
+      console.error(`Failed to send applyResponse catchup to ${email}:`, err);
+    }
+  }
+
   const remaining = toSend.length - sent;
 
-  console.log(`launch-email: sent ${sent}, remaining ${remaining}`);
-  return { statusCode: 200, body: JSON.stringify({ sent, remaining }) };
+  console.log(`launch-email: sent ${sent}, catchup ${catchupSent}, remaining ${remaining}`);
+  return { statusCode: 200, body: JSON.stringify({ sent, catchupSent, remaining }) };
 };

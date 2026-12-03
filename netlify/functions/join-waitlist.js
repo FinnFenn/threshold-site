@@ -46,17 +46,18 @@ exports.handler = async (event) => {
   if (isOpen()) {
     // ── Applications are open ──
 
-    // Send email FIRST — if this fails the person can retry
+    // Send email FIRST
     let sendTime;
+    let emailSent = false;
     try {
       await withRetry(async () => sendEmail({ to: email, ...applyResponse }), 3);
       sendTime = timestamp();
+      emailSent = true;
     } catch (emailErr) {
       console.error("Email send failed after retries:", emailErr);
-      return { statusCode: 500, headers, body: JSON.stringify({ error: "Email failed" }) };
     }
 
-    // Now update the sheet — best effort
+    // Update the sheet — save the row regardless of email outcome
     try {
       const existing = await withRetry(() =>
         sheets.spreadsheets.values.get({
@@ -75,14 +76,16 @@ exports.handler = async (event) => {
       }
 
       if (existingRow > 0) {
-        await withRetry(() =>
-          sheets.spreadsheets.values.update({
-            spreadsheetId: sheetId,
-            range: `Waitlist!F${existingRow}`,
-            valueInputOption: "USER_ENTERED",
-            requestBody: { values: [[sendTime]] },
-          })
-        );
+        if (emailSent) {
+          await withRetry(() =>
+            sheets.spreadsheets.values.update({
+              spreadsheetId: sheetId,
+              range: `Waitlist!F${existingRow}`,
+              valueInputOption: "USER_ENTERED",
+              requestBody: { values: [[sendTime]] },
+            })
+          );
+        }
       } else {
         await withRetry(() =>
           sheets.spreadsheets.values.append({
@@ -90,13 +93,18 @@ exports.handler = async (event) => {
             range: "Waitlist!A:F",
             valueInputOption: "USER_ENTERED",
             requestBody: {
-              values: [[timestamp(), email, "", "n/a (applied after launch)", "Applied via site", sendTime]],
+              values: [[timestamp(), email, "", "n/a (applied after launch)", "Applied via site", emailSent ? sendTime : ""]],
             },
           })
         );
       }
     } catch (sheetErr) {
       console.error(`SHEET_WRITE_FAILED ${email} ${timestamp()}`, sheetErr);
+    }
+
+    // If email failed, return 500 so the person sees "press Apply again"
+    if (!emailSent) {
+      return { statusCode: 500, headers, body: JSON.stringify({ error: "Email failed" }) };
     }
   } else {
     // ── Before launch — waitlist mode ──
