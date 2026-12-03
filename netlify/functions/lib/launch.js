@@ -1,4 +1,4 @@
-const LAUNCH_AT = new Date("2026-12-03T13:59:00Z");
+const LAUNCH_AT = new Date("2026-12-03T13:00:00Z");
 const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScPEb7JLdR0CjfOxCvoEsIMALDENewJWOg2vwP_P35_XxYCRw/viewform?usp=header";
 
 function isOpen() {
