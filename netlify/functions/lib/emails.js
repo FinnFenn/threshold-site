@@ -64,8 +64,6 @@ function waitlistOpen(linkedinUrl) {
       "",
       linkedinUrl,
       "",
-      "When you\u2019re ready, apply at https://thresholdresidency.co.uk/apply",
-      "",
       "Threshold",
       "",
       FOOTER,
@@ -75,7 +73,6 @@ function waitlistOpen(linkedinUrl) {
 <p>Applications are open now.</p>
 <p>We recommend you read over what we stand for as the secrets we have shared have changed over time.</p>
 <p><a href="${linkedinUrl}" style="color:#080808;text-decoration:underline;">${linkedinUrl}</a></p>
-<p>When you\u2019re ready, apply at <a href="https://thresholdresidency.co.uk/apply" style="color:#080808;text-decoration:underline;">thresholdresidency.co.uk/apply</a></p>
 <p>Threshold</p>`,
       FOOTER
     ),
