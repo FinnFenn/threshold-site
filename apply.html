@@ -360,7 +360,7 @@
       showConfirm();
     })
     .catch(function() {
-      response.textContent = 'Try again.';
+      response.textContent = 'That didn\u2019t go through. Please press ' + (Date.now() >= LAUNCH ? 'Apply' : 'Join') + ' again.';
       submitBtn.textContent = Date.now() >= LAUNCH ? 'Apply' : 'Join';
       validate();
     });

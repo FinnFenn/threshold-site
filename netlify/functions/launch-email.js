@@ -2,6 +2,7 @@ const { google } = require("googleapis");
 const { sendEmail } = require("./lib/send");
 const { waitlistOpen } = require("./lib/emails");
 const { isOpen } = require("./lib/launch");
+const { withRetry } = require("./lib/retry");
 
 function timestamp() {
   return new Date().toLocaleString("en-GB", { timeZone: "Europe/London" }).replace(",", "");
@@ -27,10 +28,12 @@ exports.handler = async () => {
   const sheetId = process.env.GOOGLE_SHEET_ID;
 
   // Read LinkedIn URL from Settings!B1
-  const settingsRes = await sheets.spreadsheets.values.get({
-    spreadsheetId: sheetId,
-    range: "Settings!B1",
-  });
+  const settingsRes = await withRetry(() =>
+    sheets.spreadsheets.values.get({
+      spreadsheetId: sheetId,
+      range: "Settings!B1",
+    })
+  );
   const linkedinUrl = ((settingsRes.data.values || [])[0] || [])[0] || "";
   if (!linkedinUrl || !linkedinUrl.startsWith("https://") || !linkedinUrl.includes("linkedin.com")) {
     console.log("launch-email: waiting for LinkedIn link");
@@ -39,10 +42,12 @@ exports.handler = async () => {
 
   const email_template = waitlistOpen(linkedinUrl);
 
-  const res = await sheets.spreadsheets.values.get({
-    spreadsheetId: sheetId,
-    range: "Waitlist!A:F",
-  });
+  const res = await withRetry(() =>
+    sheets.spreadsheets.values.get({
+      spreadsheetId: sheetId,
+      range: "Waitlist!A:F",
+    })
+  );
   const rows = res.data.values || [];
 
   const MAX = parseInt(process.env.LAUNCH_BATCH_LIMIT, 10) || 90;
@@ -63,12 +68,14 @@ exports.handler = async () => {
 
     try {
       await sendEmail({ to: email, ...email_template });
-      await sheets.spreadsheets.values.update({
-        spreadsheetId: sheetId,
-        range: `Waitlist!D${row}`,
-        valueInputOption: "USER_ENTERED",
-        requestBody: { values: [[timestamp()]] },
-      });
+      await withRetry(() =>
+        sheets.spreadsheets.values.update({
+          spreadsheetId: sheetId,
+          range: `Waitlist!D${row}`,
+          valueInputOption: "USER_ENTERED",
+          requestBody: { values: [[timestamp()]] },
+        })
+      );
       sent++;
     } catch (err) {
       console.error(`Failed to send launch to ${email}:`, err);

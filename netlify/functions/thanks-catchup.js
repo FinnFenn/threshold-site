@@ -2,6 +2,7 @@ const { google } = require("googleapis");
 const { sendEmail } = require("./lib/send");
 const { thankYou, earlierInterest } = require("./lib/emails");
 const { isOpen } = require("./lib/launch");
+const { withRetry } = require("./lib/retry");
 
 function timestamp() {
   return new Date().toLocaleString("en-GB", { timeZone: "Europe/London" }).replace(",", "");
@@ -21,10 +22,12 @@ exports.handler = async () => {
   const sheets = google.sheets({ version: "v4", auth });
   const sheetId = process.env.GOOGLE_SHEET_ID;
 
-  const res = await sheets.spreadsheets.values.get({
-    spreadsheetId: sheetId,
-    range: "Waitlist!A:F",
-  });
+  const res = await withRetry(() =>
+    sheets.spreadsheets.values.get({
+      spreadsheetId: sheetId,
+      range: "Waitlist!A:F",
+    })
+  );
   const rows = res.data.values || [];
 
   const seen = new Set();
@@ -45,12 +48,14 @@ exports.handler = async () => {
 
     try {
       await sendEmail({ to: email, ...template });
-      await sheets.spreadsheets.values.update({
-        spreadsheetId: sheetId,
-        range: `Waitlist!C${i + 1}`,
-        valueInputOption: "USER_ENTERED",
-        requestBody: { values: [[timestamp()]] },
-      });
+      await withRetry(() =>
+        sheets.spreadsheets.values.update({
+          spreadsheetId: sheetId,
+          range: `Waitlist!C${i + 1}`,
+          valueInputOption: "USER_ENTERED",
+          requestBody: { values: [[timestamp()]] },
+        })
+      );
       sent++;
     } catch (err) {
       console.error(`Failed to send to ${email}:`, err);
