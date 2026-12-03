@@ -257,12 +257,11 @@
       <input type="email" id="email" required autocomplete="email" placeholder="you@example.com">
     </div>
 
-    <button type="submit" class="btn btn-outline" id="submitBtn" disabled>Join</button>
-    <!-- Button text and note switch at launch time via script below -->
+    <button type="submit" class="btn btn-outline" id="submitBtn" disabled>Apply</button>
     <p class="apply-response" id="response"></p>
   </form>
 
-  <p class="apply-note" id="waitlistNote">We'll email you when applications open.</p>
+  <p class="apply-note" id="waitlistNote">We'll email you with the next steps.</p>
 
   <div class="apply-confirm" id="confirmView">
     <picture>
@@ -285,8 +284,6 @@
   var waitlistNote = document.getElementById('waitlistNote');
   var confirmImg = document.getElementById('confirmImg');
   var confirmSource = document.getElementById('confirmSource');
-  var LAUNCH = new Date("2026-12-03T13:59:00Z").getTime();
-
   var confirmations = [
     { webp: '/confirm-1.webp', jpg: '/confirm-1.jpg', alt: 'Shackleton expedition, Union Jack at the South Pole', width: 1200, height: 901, quote: '\u201CCome, my friends, \u2019tis not too late to seek a newer world.\u201D', attr: 'Tennyson, Ulysses (1842)' },
     { webp: '/confirm-2.webp', jpg: '/confirm-2.jpg', alt: 'Shackleton crew waving from Elephant Island', width: 1200, height: 1189, quote: '\u201CCome, my friends, \u2019tis not too late to seek a newer world.\u201D', attr: 'Tennyson, Ulysses (1842)' }
@@ -360,26 +357,15 @@
       showConfirm();
     })
     .catch(function() {
-      response.textContent = 'That didn\u2019t go through. Please press ' + (Date.now() >= LAUNCH ? 'Apply' : 'Join') + ' again.';
-      submitBtn.textContent = Date.now() >= LAUNCH ? 'Apply' : 'Join';
+      response.textContent = 'That didn\u2019t go through. Please press Apply again.';
+      submitBtn.textContent = 'Apply';
       validate();
     });
   });
 
   validate();
 
-  // Switch text at launch time
-  function updateLabels() {
-    if (Date.now() >= LAUNCH) {
-      submitBtn.textContent = 'Apply';
-      waitlistNote.textContent = 'We\u2019ll email you with the next steps.';
-    }
-  }
-  updateLabels();
-  if (Date.now() < LAUNCH) {
-    var delay = LAUNCH - Date.now();
-    setTimeout(function() { updateLabels(); }, delay);
-  }
+
 })();
 </script>
 

@@ -323,23 +323,9 @@
 
   <p class="expedition-apply-note">Applications are individual.</p>
 
-  <a href="/apply" class="btn btn-outline" id="ctaBtn">Join waitlist</a>
+  <a href="/apply" class="btn btn-outline">Apply</a>
 </main>
 
-<script>
-(function() {
-  var LAUNCH = new Date("2026-12-03T13:59:00Z").getTime();
-  var btn = document.getElementById('ctaBtn');
-  function update() {
-    if (Date.now() >= LAUNCH) btn.textContent = 'Apply';
-  }
-  update();
-  if (Date.now() < LAUNCH) {
-    var delay = LAUNCH - Date.now();
-    setTimeout(function() { update(); }, delay);
-  }
-})();
-</script>
 
 </body>
 </html>
