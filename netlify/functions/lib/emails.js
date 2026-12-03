@@ -72,7 +72,7 @@ function waitlistOpen(linkedinUrl) {
       `<p>Thank you for waiting.</p>
 <p>Applications are open now.</p>
 <p>We recommend you read over what we stand for as the secrets we have shared have changed over time.</p>
-<p><a href="${linkedinUrl}" style="color:#080808;text-decoration:underline;">${linkedinUrl}</a></p>
+<p><a href="${linkedinUrl}" style="color:#1155CC;text-decoration:underline;">${linkedinUrl}</a></p>
 <p>Threshold</p>`,
       FOOTER
     ),
@@ -97,7 +97,7 @@ const applyResponse = {
   ].join("\n"),
   html: wrap(
     `<p>You\u2019ve taken the first step.</p>
-<p>We want to know more about you. Please fill in <a href="${FORM_URL}" style="color:#080808;text-decoration:underline;">this form</a>.</p>
+<p>We want to know more about you. Please fill in <a href="${FORM_URL}" style="color:#1155CC;text-decoration:underline;">this form</a>.</p>
 <p>We will get back promptly with our response.</p>
 <p>The arc of application is: the form, a first interview with the team, a technical interview, and final round.</p>
 <p>Threshold</p>`,
