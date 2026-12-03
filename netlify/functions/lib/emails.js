@@ -1,6 +1,9 @@
+const { FORM_URL } = require("./launch");
+
 const FROM = "Threshold <info@thresholdresidency.org>";
 const REPLY_TO = "info@thresholdresidency.org";
 const FOOTER = "You joined the waitlist at thresholdresidency.co.uk. Reply to be removed.";
+const APPLY_FOOTER = "You applied at thresholdresidency.co.uk. Reply to be removed.";
 
 function wrap(body, footer) {
   return `<!doctype html><html><body style="margin:0;padding:24px;font-family:Georgia,serif;font-size:16px;line-height:1.7;color:#080808;background:#ffffff;">${body}<p style="margin-top:40px;font-size:12px;color:#888;">${footer}</p></body></html>`;
@@ -9,7 +12,7 @@ function wrap(body, footer) {
 const thankYou = {
   subject: "Expedition I",
   text: [
-    "You're on the waitlist for Expedition I.",
+    "You\u2019re on the waitlist for Expedition I.",
     "",
     "Applications open on 2 December.",
     "",
@@ -18,30 +21,8 @@ const thankYou = {
     FOOTER,
   ].join("\n"),
   html: wrap(
-    `<p>You're on the waitlist for Expedition I.</p>
+    `<p>You\u2019re on the waitlist for Expedition I.</p>
 <p>Applications open on 2 December.</p>
-<p>Threshold</p>`,
-    FOOTER
-  ),
-};
-
-const launch = {
-  subject: "Expedition I. Applications are open.",
-  text: [
-    "Applications for Expedition I are open.",
-    "",
-    "Fifteen people. One month, 29 December to 29 January, in a secluded sanctuary, just north of London. No fees, no equity.",
-    "",
-    "Read Expedition I, then take the first step: https://thresholdresidency.co.uk/expedition",
-    "",
-    "Threshold",
-    "",
-    FOOTER,
-  ].join("\n"),
-  html: wrap(
-    `<p>Applications for Expedition I are open.</p>
-<p>Fifteen people. One month, 29 December to 29 January, in a secluded sanctuary, just north of London. No fees, no equity.</p>
-<p>Read Expedition I, then take the first step:<br><a href="https://thresholdresidency.co.uk/expedition" style="color:#080808;">https://thresholdresidency.co.uk/expedition</a></p>
 <p>Threshold</p>`,
     FOOTER
   ),
@@ -71,4 +52,60 @@ const earlierInterest = {
   ),
 };
 
-module.exports = { FROM, REPLY_TO, thankYou, earlierInterest, launch };
+function waitlistOpen(linkedinUrl) {
+  return {
+    subject: "Threshold Expedition I - Applications Open",
+    text: [
+      "Thank you for waiting.",
+      "",
+      "Applications are open now.",
+      "",
+      "We recommend you read over what we stand for as the secrets we have shared have changed over time.",
+      "",
+      linkedinUrl,
+      "",
+      "When you\u2019re ready, apply at https://thresholdresidency.co.uk/apply",
+      "",
+      "Threshold",
+      "",
+      FOOTER,
+    ].join("\n"),
+    html: wrap(
+      `<p>Thank you for waiting.</p>
+<p>Applications are open now.</p>
+<p>We recommend you read over what we stand for as the secrets we have shared have changed over time.</p>
+<p><a href="${linkedinUrl}" style="color:#080808;text-decoration:underline;">${linkedinUrl}</a></p>
+<p>When you\u2019re ready, apply at <a href="https://thresholdresidency.co.uk/apply" style="color:#080808;text-decoration:underline;">thresholdresidency.co.uk/apply</a></p>
+<p>Threshold</p>`,
+      FOOTER
+    ),
+  };
+}
+
+const applyResponse = {
+  subject: "Threshold Expedition I - Applications Open",
+  text: [
+    "You\u2019ve taken the first step.",
+    "",
+    "We want to know more about you. Please fill in this form.",
+    FORM_URL,
+    "",
+    "We will get back promptly with our response.",
+    "",
+    "The arc of application is: the form, a first interview with the team, a technical interview, and final round.",
+    "",
+    "Threshold",
+    "",
+    APPLY_FOOTER,
+  ].join("\n"),
+  html: wrap(
+    `<p>You\u2019ve taken the first step.</p>
+<p>We want to know more about you. Please fill in <a href="${FORM_URL}" style="color:#080808;text-decoration:underline;">this form</a>.</p>
+<p>We will get back promptly with our response.</p>
+<p>The arc of application is: the form, a first interview with the team, a technical interview, and final round.</p>
+<p>Threshold</p>`,
+    APPLY_FOOTER
+  ),
+};
+
+module.exports = { FROM, REPLY_TO, thankYou, earlierInterest, waitlistOpen, applyResponse };

@@ -48,9 +48,8 @@
 [functions."thanks-catchup"]
   schedule = "@hourly"
 
-# launch-email: no schedule — trigger manually from Netlify dashboard
-# [functions."launch-email"]
-#   schedule = "0 9 30 11 *"
+[functions."launch-email"]
+  schedule = "0,15,30,45 * * * *"
 
 [[headers]]
   for = "/*"

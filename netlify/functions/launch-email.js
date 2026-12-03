@@ -1,15 +1,21 @@
 const { google } = require("googleapis");
 const { sendEmail } = require("./lib/send");
-const { launch } = require("./lib/emails");
+const { waitlistOpen } = require("./lib/emails");
+const { isOpen } = require("./lib/launch");
 
 function timestamp() {
   return new Date().toLocaleString("en-GB", { timeZone: "Europe/London" }).replace(",", "");
 }
 
 exports.handler = async () => {
-  if (process.env.LAUNCH_EMAIL_ENABLED !== "true") {
-    console.log("launch-email: disabled");
-    return { statusCode: 200, body: JSON.stringify({ skipped: true }) };
+  if (!isOpen()) {
+    console.log("launch-email: not yet");
+    return { statusCode: 200, body: JSON.stringify({ skipped: "not yet" }) };
+  }
+
+  if (process.env.LAUNCH_EMAIL_PAUSED === "true") {
+    console.log("launch-email: paused");
+    return { statusCode: 200, body: JSON.stringify({ skipped: "paused" }) };
   }
 
   const credentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
@@ -20,18 +26,29 @@ exports.handler = async () => {
   const sheets = google.sheets({ version: "v4", auth });
   const sheetId = process.env.GOOGLE_SHEET_ID;
 
+  // Read LinkedIn URL from Settings!B1
+  const settingsRes = await sheets.spreadsheets.values.get({
+    spreadsheetId: sheetId,
+    range: "Settings!B1",
+  });
+  const linkedinUrl = ((settingsRes.data.values || [])[0] || [])[0] || "";
+  if (!linkedinUrl || !linkedinUrl.startsWith("https://") || !linkedinUrl.includes("linkedin.com")) {
+    console.log("launch-email: waiting for LinkedIn link");
+    return { statusCode: 200, body: JSON.stringify({ skipped: "no LinkedIn link" }) };
+  }
+
+  const email_template = waitlistOpen(linkedinUrl);
+
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId: sheetId,
-    range: "Waitlist!A:D",
+    range: "Waitlist!A:F",
   });
   const rows = res.data.values || [];
 
   const MAX = parseInt(process.env.LAUNCH_BATCH_LIMIT, 10) || 90;
   const seen = new Set();
   let sent = 0;
-  let remaining = 0;
 
-  // First pass: count unique emails needing send
   const toSend = [];
   for (let i = 0; i < rows.length; i++) {
     const email = (rows[i][1] || "").trim();
@@ -45,7 +62,7 @@ exports.handler = async () => {
     if (sent >= MAX) break;
 
     try {
-      await sendEmail({ to: email, ...launch });
+      await sendEmail({ to: email, ...email_template });
       await sheets.spreadsheets.values.update({
         spreadsheetId: sheetId,
         range: `Waitlist!D${row}`,
@@ -58,7 +75,7 @@ exports.handler = async () => {
     }
   }
 
-  remaining = toSend.length - sent;
+  const remaining = toSend.length - sent;
 
   console.log(`launch-email: sent ${sent}, remaining ${remaining}`);
   return { statusCode: 200, body: JSON.stringify({ sent, remaining }) };

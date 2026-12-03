@@ -1,12 +1,18 @@
 const { google } = require("googleapis");
 const { sendEmail } = require("./lib/send");
 const { thankYou, earlierInterest } = require("./lib/emails");
+const { isOpen } = require("./lib/launch");
 
 function timestamp() {
   return new Date().toLocaleString("en-GB", { timeZone: "Europe/London" }).replace(",", "");
 }
 
 exports.handler = async () => {
+  if (isOpen()) {
+    console.log("thanks-catchup: applications are open, skipping");
+    return { statusCode: 200, body: JSON.stringify({ skipped: true }) };
+  }
+
   const credentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
   const auth = new google.auth.GoogleAuth({
     credentials,
@@ -17,7 +23,7 @@ exports.handler = async () => {
 
   const res = await sheets.spreadsheets.values.get({
     spreadsheetId: sheetId,
-    range: "Waitlist!A:E",
+    range: "Waitlist!A:F",
   });
   const rows = res.data.values || [];
 
