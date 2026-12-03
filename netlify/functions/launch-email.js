@@ -27,21 +27,6 @@ exports.handler = async () => {
   const sheets = google.sheets({ version: "v4", auth });
   const sheetId = process.env.GOOGLE_SHEET_ID;
 
-  // Read LinkedIn URL from Settings!B1
-  const settingsRes = await withRetry(() =>
-    sheets.spreadsheets.values.get({
-      spreadsheetId: sheetId,
-      range: "Settings!B1",
-    })
-  );
-  const linkedinUrl = ((settingsRes.data.values || [])[0] || [])[0] || "";
-  if (!linkedinUrl || !linkedinUrl.startsWith("https://") || !linkedinUrl.includes("linkedin.com")) {
-    console.log("launch-email: waiting for LinkedIn link");
-    return { statusCode: 200, body: JSON.stringify({ skipped: "no LinkedIn link" }) };
-  }
-
-  const email_template = waitlistOpen(linkedinUrl);
-
   const res = await withRetry(() =>
     sheets.spreadsheets.values.get({
       spreadsheetId: sheetId,
@@ -51,42 +36,12 @@ exports.handler = async () => {
   const rows = res.data.values || [];
 
   const MAX = parseInt(process.env.LAUNCH_BATCH_LIMIT, 10) || 90;
-  const seen = new Set();
-  let sent = 0;
-
-  // ── Waitlist open emails (need LinkedIn link) ──
-  const toSend = [];
-  for (let i = 0; i < rows.length; i++) {
-    const email = (rows[i][1] || "").trim();
-    const launchSent = (rows[i][3] || "").trim();
-    if (!email || seen.has(email.toLowerCase())) continue;
-    seen.add(email.toLowerCase());
-    if (!launchSent) toSend.push({ email, row: i + 1 });
-  }
-
-  for (const { email, row } of toSend) {
-    if (sent >= MAX) break;
-
-    try {
-      await sendEmail({ to: email, ...email_template });
-      await withRetry(() =>
-        sheets.spreadsheets.values.update({
-          spreadsheetId: sheetId,
-          range: `Waitlist!D${row}`,
-          valueInputOption: "USER_ENTERED",
-          requestBody: { values: [[timestamp()]] },
-        })
-      );
-      sent++;
-    } catch (err) {
-      console.error(`Failed to send launch to ${email}:`, err);
-    }
-  }
+  let totalSent = 0;
 
   // ── Catch up failed applyResponse sends (E = "Applied via site", F empty) ──
   let catchupSent = 0;
   for (let i = 0; i < rows.length; i++) {
-    if (sent + catchupSent >= MAX) break;
+    if (totalSent >= MAX) break;
 
     const email = (rows[i][1] || "").trim();
     const source = (rows[i][4] || "").trim();
@@ -105,8 +60,56 @@ exports.handler = async () => {
         })
       );
       catchupSent++;
+      totalSent++;
     } catch (err) {
       console.error(`Failed to send applyResponse catchup to ${email}:`, err);
+    }
+  }
+
+  // ── Waitlist open emails (need LinkedIn link) ──
+  const settingsRes = await withRetry(() =>
+    sheets.spreadsheets.values.get({
+      spreadsheetId: sheetId,
+      range: "Settings!B1",
+    })
+  );
+  const linkedinUrl = ((settingsRes.data.values || [])[0] || [])[0] || "";
+  if (!linkedinUrl || !linkedinUrl.startsWith("https://") || !linkedinUrl.includes("linkedin.com")) {
+    console.log("launch-email: catchup " + catchupSent + ", waiting for LinkedIn link");
+    return { statusCode: 200, body: JSON.stringify({ catchupSent, skipped: "no LinkedIn link" }) };
+  }
+
+  const email_template = waitlistOpen(linkedinUrl);
+
+  const seen = new Set();
+  let sent = 0;
+
+  const toSend = [];
+  for (let i = 0; i < rows.length; i++) {
+    const email = (rows[i][1] || "").trim();
+    const launchSent = (rows[i][3] || "").trim();
+    if (!email || seen.has(email.toLowerCase())) continue;
+    seen.add(email.toLowerCase());
+    if (!launchSent) toSend.push({ email, row: i + 1 });
+  }
+
+  for (const { email, row } of toSend) {
+    if (totalSent >= MAX) break;
+
+    try {
+      await sendEmail({ to: email, ...email_template });
+      await withRetry(() =>
+        sheets.spreadsheets.values.update({
+          spreadsheetId: sheetId,
+          range: `Waitlist!D${row}`,
+          valueInputOption: "USER_ENTERED",
+          requestBody: { values: [[timestamp()]] },
+        })
+      );
+      sent++;
+      totalSent++;
+    } catch (err) {
+      console.error(`Failed to send launch to ${email}:`, err);
     }
   }
 
