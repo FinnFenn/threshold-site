@@ -8,6 +8,24 @@ function timestamp() {
   return new Date().toLocaleString("en-GB", { timeZone: "Europe/London" }).replace(",", "");
 }
 
+async function readCell(sheets, sheetId, range) {
+  const res = await withRetry(() =>
+    sheets.spreadsheets.values.get({ spreadsheetId: sheetId, range })
+  );
+  return ((res.data.values || [])[0] || [])[0] || "";
+}
+
+async function writeCell(sheets, sheetId, range, value) {
+  await withRetry(() =>
+    sheets.spreadsheets.values.update({
+      spreadsheetId: sheetId,
+      range,
+      valueInputOption: "USER_ENTERED",
+      requestBody: { values: [[value]] },
+    })
+  );
+}
+
 exports.handler = async () => {
   if (!isOpen()) {
     console.log("launch-email: not yet");
@@ -35,7 +53,7 @@ exports.handler = async () => {
   );
   const rows = res.data.values || [];
 
-  const MAX = parseInt(process.env.LAUNCH_BATCH_LIMIT, 10) || 90;
+  const MAX = parseInt(process.env.LAUNCH_BATCH_LIMIT, 10) || 15;
   let totalSent = 0;
 
   // ── Catch up failed applyResponse sends (E = "Applied via site", F empty) ──
@@ -49,19 +67,20 @@ exports.handler = async () => {
 
     if (!email || source !== "Applied via site" || formSent) continue;
 
+    // Re-read cell to guard against concurrent runs
+    const currentF = await readCell(sheets, sheetId, `Waitlist!F${i + 1}`);
+    if (currentF) continue;
+
+    // Claim the row
+    await writeCell(sheets, sheetId, `Waitlist!F${i + 1}`, "sending");
+
     try {
       await sendEmail({ to: email, ...applyResponse });
-      await withRetry(() =>
-        sheets.spreadsheets.values.update({
-          spreadsheetId: sheetId,
-          range: `Waitlist!F${i + 1}`,
-          valueInputOption: "USER_ENTERED",
-          requestBody: { values: [[timestamp()]] },
-        })
-      );
+      await writeCell(sheets, sheetId, `Waitlist!F${i + 1}`, timestamp());
       catchupSent++;
       totalSent++;
     } catch (err) {
+      await writeCell(sheets, sheetId, `Waitlist!F${i + 1}`, "failed");
       console.error(`Failed to send applyResponse catchup to ${email}:`, err);
     }
   }
@@ -96,19 +115,20 @@ exports.handler = async () => {
   for (const { email, row } of toSend) {
     if (totalSent >= MAX) break;
 
+    // Re-read cell to guard against concurrent runs
+    const currentD = await readCell(sheets, sheetId, `Waitlist!D${row}`);
+    if (currentD) continue;
+
+    // Claim the row
+    await writeCell(sheets, sheetId, `Waitlist!D${row}`, "sending");
+
     try {
       await sendEmail({ to: email, ...email_template });
-      await withRetry(() =>
-        sheets.spreadsheets.values.update({
-          spreadsheetId: sheetId,
-          range: `Waitlist!D${row}`,
-          valueInputOption: "USER_ENTERED",
-          requestBody: { values: [[timestamp()]] },
-        })
-      );
+      await writeCell(sheets, sheetId, `Waitlist!D${row}`, timestamp());
       sent++;
       totalSent++;
     } catch (err) {
+      await writeCell(sheets, sheetId, `Waitlist!D${row}`, "failed");
       console.error(`Failed to send launch to ${email}:`, err);
     }
   }
