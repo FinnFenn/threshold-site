@@ -107,11 +107,11 @@ const applyResponse = {
 
 function nudge() {
   return {
-    subject: "Threshold Expedition I - Applications Open",
+    subject: "Threshold Expedition I - Half the Draft Filled",
     text: [
       "Half the places on Expedition I are filled.",
       "",
-      "We\u2019d still love to hear from you \u2014 there\u2019s no time to waste.",
+      "We\u2019d still love to hear from you. There\u2019s no time to waste.",
       "",
       "Apply here: " + FORM_URL,
       "",
@@ -121,7 +121,7 @@ function nudge() {
     ].join("\n"),
     html: wrap(
       `<p>Half the places on Expedition I are filled.</p>
-<p>We\u2019d still love to hear from you \u2014 there\u2019s no time to waste.</p>
+<p>We\u2019d still love to hear from you. There\u2019s no time to waste.</p>
 <p><a href="${FORM_URL}" style="color:#1155CC;text-decoration:underline;">Apply here.</a></p>
 <p>Threshold</p>`,
       FOOTER
