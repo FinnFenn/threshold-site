@@ -109,7 +109,7 @@ function nudge() {
   return {
     from: "Threshold <finn@thresholdresidency.org>",
     replyTo: "finn@thresholdresidency.org",
-    subject: "Threshold Expedition I - Half the Draft Filled",
+    subject: "Half the places on Expedition I Filled",
     text: [
       "Half the places on Expedition I are filled.",
       "",
