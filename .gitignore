@@ -16,3 +16,8 @@ deno.lock
 Design handoff preparation.zip
 
 .claude/
+
+# Nudge email (contains personal emails)
+nudge-recipients.txt
+nudge-sent.log
+nudge-failed.log
