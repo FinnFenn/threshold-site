@@ -2,7 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 const { Resend } = require("resend");
-const { FROM, REPLY_TO, nudge } = require("../netlify/functions/lib/emails");
+const { nudge } = require("../netlify/functions/lib/emails");
 const { withRetry } = require("../netlify/functions/lib/retry");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -61,8 +61,8 @@ async function main() {
     const testAddr = args[1].trim().toLowerCase();
     console.log(`Sending test nudge to ${testAddr}...`);
     const { data, error } = await client.emails.send({
-      from: FROM,
-      replyTo: REPLY_TO,
+      from: email_template.from,
+      replyTo: email_template.replyTo,
       to: testAddr,
       subject: `[TEST] ${email_template.subject}`,
       text: email_template.text,
@@ -88,8 +88,8 @@ async function main() {
       try {
         await withRetry(async () => {
           const { data, error } = await client.emails.send({
-            from: FROM,
-            replyTo: REPLY_TO,
+            from: email_template.from,
+            replyTo: email_template.replyTo,
             to: email,
             subject: email_template.subject,
             text: email_template.text,
