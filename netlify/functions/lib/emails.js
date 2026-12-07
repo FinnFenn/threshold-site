@@ -107,7 +107,7 @@ const applyResponse = {
 
 function nudge() {
   return {
-    from: "Finn at Threshold <finn@thresholdresidency.org>",
+    from: "Threshold <finn@thresholdresidency.org>",
     replyTo: "finn@thresholdresidency.org",
     subject: "Threshold Expedition I - Half the Draft Filled",
     text: [
