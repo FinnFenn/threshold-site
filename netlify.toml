@@ -3,6 +3,18 @@
   publish = "."
 
 [[redirects]]
+  from = "https://thresholdresidency.org/form"
+  to = "https://docs.google.com/forms/d/e/1FAIpQLScPEb7JLdR0CjfOxCvoEsIMALDENewJWOg2vwP_P35_XxYCRw/viewform?usp=header"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "https://www.thresholdresidency.org/form"
+  to = "https://docs.google.com/forms/d/e/1FAIpQLScPEb7JLdR0CjfOxCvoEsIMALDENewJWOg2vwP_P35_XxYCRw/viewform?usp=header"
+  status = 302
+  force = true
+
+[[redirects]]
   from = "https://thresholdresidency.org/*"
   to = "https://thresholdresidency.co.uk/:splat"
   status = 301
@@ -19,6 +31,11 @@
   to = "https://thresholdresidency.co.uk/:splat"
   status = 301
   force = true
+
+[[redirects]]
+  from = "/form"
+  to = "https://docs.google.com/forms/d/e/1FAIpQLScPEb7JLdR0CjfOxCvoEsIMALDENewJWOg2vwP_P35_XxYCRw/viewform?usp=header"
+  status = 302
 
 [[redirects]]
   from = "/expedition"

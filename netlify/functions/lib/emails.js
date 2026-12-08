@@ -1,5 +1,3 @@
-const { FORM_URL } = require("./launch");
-
 const FROM = "Threshold <info@thresholdresidency.org>";
 const REPLY_TO = "info@thresholdresidency.org";
 const FOOTER = "You joined the waitlist at thresholdresidency.co.uk. Reply to be removed.";
@@ -85,7 +83,7 @@ const applyResponse = {
     "You\u2019ve taken the first step.",
     "",
     "We want to know more about you. Please fill in this form.",
-    FORM_URL,
+    "https://thresholdresidency.org/form",
     "",
     "We will get back promptly with our response.",
     "",
@@ -97,7 +95,7 @@ const applyResponse = {
   ].join("\n"),
   html: wrap(
     `<p>You\u2019ve taken the first step.</p>
-<p>We want to know more about you. Please fill in <a href="${FORM_URL}" style="color:#1155CC;text-decoration:underline;">this form</a>.</p>
+<p>We want to know more about you. Please fill in <a href="https://thresholdresidency.org/form" style="color:#1155CC;text-decoration:underline;">this form</a>.</p>
 <p>We will get back promptly with our response.</p>
 <p>The arc of application is: the form, a first interview with the team, a technical interview, and final round.</p>
 <p>Threshold</p>`,
@@ -115,7 +113,7 @@ function nudge() {
       "",
       "We\u2019d still love to hear from you. There\u2019s no time to waste.",
       "",
-      "Apply here: " + FORM_URL,
+      "Apply here: https://thresholdresidency.org/form",
       "",
       "Threshold",
       "",
@@ -124,7 +122,7 @@ function nudge() {
     html: wrap(
       `<p>Half the places on Expedition I are filled.</p>
 <p>We\u2019d still love to hear from you. There\u2019s no time to waste.</p>
-<p><a href="${FORM_URL}" style="color:#1155CC;text-decoration:underline;">Apply here.</a></p>
+<p><a href="https://thresholdresidency.org/form" style="color:#1155CC;text-decoration:underline;">Apply here.</a></p>
 <p>Threshold</p>`,
       FOOTER
     ),
